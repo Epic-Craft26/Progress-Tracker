@@ -108,8 +108,8 @@ export function LiveTeamManager({
   const currentLead = members.find((m) => m.memberRole === "LEAD");
 
   // Add Member Handler
-  const handleAddMember = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleAddMember = async (e?: React.SyntheticEvent) => {
+    e?.preventDefault();
     if (!selectedUserId) return;
 
     setActionLoading(true);
@@ -269,10 +269,9 @@ export function LiveTeamManager({
         </div>
       )}
 
-      {/* Inline Add Employee Form */}
+      {/* Inline Add Member Form */}
       {showAddForm && (
-        <form
-          onSubmit={handleAddMember}
+        <div
           className="mt-4 p-4 rounded-dash bg-[#F9FAFC] border border-brand-500/30 animate-in fade-in space-y-3"
         >
           <div className="flex items-center justify-between">
@@ -334,15 +333,16 @@ export function LiveTeamManager({
               Cancel
             </Button>
             <Button
-              type="submit"
+              type="button"
               size="sm"
               loading={actionLoading}
               disabled={!selectedUserId || actionLoading}
+              onClick={handleAddMember}
             >
               Assign to Project
             </Button>
           </div>
-        </form>
+        </div>
       )}
 
       {/* Active Team Roster */}

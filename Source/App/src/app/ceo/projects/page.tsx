@@ -700,10 +700,11 @@ export default function CeoProjectsPage() {
         isOpen={!!projectToEdit}
         onClose={() => setProjectToEdit(null)}
         title={projectToEdit ? `Edit Project: ${projectToEdit.code}` : "Edit Project"}
-        maxWidth="md"
+        maxWidth="lg"
       >
         {projectToEdit && (
-          <form onSubmit={handleSaveEdit} className="space-y-4">
+          <div className="space-y-6">
+            <form onSubmit={handleSaveEdit} className="space-y-4">
             {editError && (
               <div className="p-3 rounded-smDash bg-red-50 border border-red-200 text-status-delayed text-xs flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 shrink-0" />
@@ -819,20 +820,38 @@ export default function CeoProjectsPage() {
               />
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-4 border-t border-dash-border/60">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => setProjectToEdit(null)}
-              >
-                Cancel
-              </Button>
-              <Button type="submit" size="sm" loading={isSavingEdit}>
-                Save Changes
-              </Button>
+              <div className="flex items-center justify-end gap-2 pt-4 border-t border-dash-border/60">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setProjectToEdit(null)}
+                >
+                  Cancel
+                </Button>
+                <Button type="submit" size="sm" loading={isSavingEdit}>
+                  Save Changes
+                </Button>
+              </div>
+            </form>
+
+            {/* Live Team Management (Add / Remove / Reassign Team Members) */}
+            <div className="pt-5 border-t border-dash-border/60">
+              <LiveTeamManager
+                projectId={projectToEdit.id}
+                projectTitle={projectToEdit.title}
+                driveFolderId={projectToEdit.driveFolderId}
+                driveFolderUrl={projectToEdit.driveFolderUrl}
+                onMembersChange={() => {
+                  if (selectedProject?.id === projectToEdit.id) {
+                    refreshSelectedProject(projectToEdit.id);
+                  } else {
+                    loadProjects();
+                  }
+                }}
+              />
             </div>
-          </form>
+          </div>
         )}
       </Modal>
 
