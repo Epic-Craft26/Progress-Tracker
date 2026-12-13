@@ -155,18 +155,22 @@ export async function createProjectDriveFolder({
     for (const email of assigneeEmails) {
       if (!email || !email.includes("@")) continue;
       try {
-        await fetch(`https://www.googleapis.com/drive/v3/files/${folderId}/permissions`, {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            role: "writer",
-            type: "user",
-            emailAddress: email.trim(),
-          }),
-        });
+        await fetch(
+          `https://www.googleapis.com/drive/v3/files/${folderId}/permissions?supportsAllDrives=true&sendNotificationEmail=true`,
+          {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              role: "writer",
+              type: "user",
+              emailAddress: email.trim(),
+              emailMessage: `You have been assigned to project "${folderName}" on Epic Craft.`,
+            }),
+          }
+        );
       } catch (permErr) {
         console.warn(`Failed to grant Drive permissions to ${email}:`, permErr);
       }
@@ -182,25 +186,30 @@ export async function createProjectDriveFolder({
 export async function grantDriveFolderAccess(
   folderId: string,
   email: string,
-  role: "writer" | "reader" = "writer"
+  role: "writer" | "reader" = "writer",
+  emailMessage?: string
 ): Promise<boolean> {
   if (!email || !email.includes("@")) return false;
   const token = await getDriveAccessToken();
   if (!token) return false;
 
   try {
-    const res = await fetch(`https://www.googleapis.com/drive/v3/files/${folderId}/permissions?supportsAllDrives=true&sendNotificationEmail=false`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        role,
-        type: "user",
-        emailAddress: email.trim(),
-      }),
-    });
+    const res = await fetch(
+      `https://www.googleapis.com/drive/v3/files/${folderId}/permissions?supportsAllDrives=true&sendNotificationEmail=true`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          role,
+          type: "user",
+          emailAddress: email.trim(),
+          ...(emailMessage ? { emailMessage } : {}),
+        }),
+      }
+    );
 
     if (!res.ok) {
       const errData = await res.json();

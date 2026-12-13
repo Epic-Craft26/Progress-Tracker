@@ -210,7 +210,12 @@ export async function POST(
       project.driveFolderId !== process.env.GOOGLE_DRIVE_MASTER_FOLDER_ID;
 
     if (isDedicatedFolder && employee.email) {
-      grantDriveFolderAccess(project.driveFolderId!, employee.email, "writer").catch(
+      grantDriveFolderAccess(
+        project.driveFolderId!,
+        employee.email,
+        "writer",
+        `You have been assigned to project "${project.code} - ${project.title}" on Epic Craft.`
+      ).catch(
         (e) => console.warn("Google Drive permission background grant failed:", e)
       );
     }
